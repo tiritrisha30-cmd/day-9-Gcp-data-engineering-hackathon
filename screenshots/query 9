@@ -1,0 +1,13 @@
+SELECT
+  driver_id,
+  COUNT(*) AS total_trips,
+  COUNTIF(status = 'COMPLETED') AS completed_trips,
+  ROUND(AVG(
+    CASE
+      WHEN status = 'COMPLETED' THEN fare_amount
+      ELSE NULL
+    END
+  ), 2) AS average_fare
+FROM `citypulse_mobility.trips`
+GROUP BY driver_id
+ORDER BY completed_trips DESC;

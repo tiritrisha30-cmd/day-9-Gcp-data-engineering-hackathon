@@ -1,0 +1,33 @@
+HCL-CityPulse-GCP-Mobility-Intelligence/
+│
+├── architecture/
+│   └── .gitkeep
+├── datasets/
+│   └── .gitkeep
+├── integration/
+│   └── .gitkeep
+├── member1_cloud_storage_foundation/
+│   └── .gitkeep
+├── member2_streaming_processing/
+│   └── .gitkeep
+├── member3_bigquery_lifecycle/
+│   └── .gitkeep
+├── member4_reconciliation/
+│   └── .gitkeep
+├── outputs/
+│   └── analytics/
+│       ├── query_01.sql
+│       ├── query_02.sql
+│       ├── query_03.sql
+│       ├── query_04.sql
+│       ├── query_05.sql
+│       ├── query_06.sql
+│       ├── query_07.sql
+│       ├── query_08.sql
+│       ├── query_09.sql
+│       └── query_10.sql
+├── screenshots/
+│   └── .gitkeep
+├── tests/
+│   └── .gitkeep
+└── README.md

@@ -1,0 +1,7 @@
+SELECT
+  pickup_location,
+  COUNT(*) AS total_pickups
+FROM `citypulse_mobility.trips`
+GROUP BY pickup_location
+ORDER BY total_pickups DESC
+LIMIT 10;

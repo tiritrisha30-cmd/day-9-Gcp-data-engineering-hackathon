@@ -1,0 +1,17 @@
+SELECT
+  t.trip_id,
+  t.fare_amount AS trip_amount,
+  p.payment_amount,
+  p.payment_status,
+  CASE
+    WHEN p.trip_id IS NULL THEN 'PAYMENT_MISSING'
+    WHEN ABS(t.fare_amount - p.payment_amount) > 0.01
+      THEN 'AMOUNT_MISMATCH'
+    WHEN p.payment_status != 'SUCCESS'
+      THEN 'PAYMENT_FAILED'
+    ELSE 'RECONCILED'
+  END AS reconciliation_status
+FROM `citypulse_mobility.trips` AS t
+LEFT JOIN `citypulse_mobility.payments` AS p
+  ON t.trip_id = p.trip_id
+WHERE t.status = 'COMPLETED';

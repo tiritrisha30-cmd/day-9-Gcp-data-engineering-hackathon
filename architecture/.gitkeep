@@ -1,0 +1,19 @@
+# System Architecture: GCP Real-Time Mobility Data Engineering
+
+## High-Level Data Flow
+
+```mermaid
+flowchart LR
+    SRC["Mobility Sources<br/>(GPS, Trips, Payments)"] --> PS["Cloud Pub/Sub<br/>(Topics, DLQ, Replay)"]
+    PS --> PROC["Stream Processor<br/>(Parse, Dedup, Window)"]
+
+    PROC -->|Valid Events| GCS_RAW["GCS Landing / Raw<br/>(Immutable JSON/Avro)"]
+    PROC -->|Invalid / Late| GCS_Q["GCS Quarantine<br/>(Error Reason + Payload)"]
+
+    GCS_RAW --> BQ_RAW["BigQuery Raw<br/>(Append-Only)"]
+    BQ_RAW --> BQ_REF["BigQuery Refined<br/>(Typed, Deduped, MERGE)"]
+    BQ_REF --> BQ_MART["BigQuery Marts<br/>(Trips, Revenue, KPIs)"]
+
+    BQ_MART --> REC["Reconciliation & BI<br/>(Settlement Checks, Alerts)"]
+    GCS_Q -.->|Fix & Replay| INT["Integration / Backfill<br/>(Orchestration Scripts)"]
+    INT --> PS

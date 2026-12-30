@@ -4,7 +4,7 @@ GCP Real-Time Data Engineering Hackathon – Day 09
 
 Project Domain: Cloud Data Engineering | Smart Mobility | Real-Time Analytics
 
-Project Owner & Integration Coordinator: Member 1 – Cloud Storage & Data Foundation
+
 
 1. Project Overview
 

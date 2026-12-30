@@ -1,4 +1,3 @@
-
 Real-Time Mobility Intelligence & BigQuery Analytics Platform
 
 GCP Real-Time Data Engineering Hackathon – Day 09

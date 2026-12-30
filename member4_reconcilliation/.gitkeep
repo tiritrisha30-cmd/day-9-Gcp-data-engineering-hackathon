@@ -1,0 +1,35 @@
+day-9-Gcp-data-engineering-hackathon/
+│
+├── architecture/
+│   └── .gitkeep
+│
+├── architecture_status/
+│   └── .gitkeep
+│
+├── datasets/
+│   └── .gitkeep
+│
+├── integration/
+│   └── .gitkeep
+│
+├── member1_cloud_storage_foundation/
+│   ├── schemas/
+│   │   └── .gitkeep
+│   ├── data_contracts/
+│   │   └── .gitkeep
+│   ├── validation/
+│   │   └── .gitkeep
+│   └── iam/
+│       └── .gitkeep
+│
+├── member2_streaming_processing/
+│   └── .gitkeep
+│
+├── member3_bigquery_lifecycle/
+│   └── .gitkeep
+│
+├── member4_reconciliation/
+│   └── .gitkeep
+│
+└── screenshots/
+    └── .gitkeep

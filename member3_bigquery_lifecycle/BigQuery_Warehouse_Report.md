@@ -3,7 +3,7 @@
 
 ## Project Title: Real-Time Mobility Intelligence & BigQuery Analytics Platform
 
-**Team Member:** Twinkle  
+**Team Member:** Twinkle Meska
 **Team Role:** Member 3 – BigQuery Warehouse & Trip Lifecycle  
 **Technology Stack:** Google Cloud BigQuery, SQL, Google Cloud Storage, Python, Data Warehousing
 

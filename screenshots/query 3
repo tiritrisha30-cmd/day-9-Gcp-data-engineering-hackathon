@@ -1,0 +1,7 @@
+SELECT
+  AVG(fare_amount) AS average_fare,
+  MIN(fare_amount) AS minimum_fare,
+  MAX(fare_amount) AS maximum_fare,
+  COUNT(*) AS completed_trip_count
+FROM `citypulse_mobility.trips`
+WHERE status = 'COMPLETED';

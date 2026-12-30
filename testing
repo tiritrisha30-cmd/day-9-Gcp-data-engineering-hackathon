@@ -1,37 +1,58 @@
+"""
+GCP REAL-TIME MOBILITY DATA ENGINEERING PROJECT
+Testing & Validation Report
+
+Team:
+Member 1 - Poojotha
+Member 2 - Trisha
+Member 3 - Twinkle
+Member 4 - Kaviya
+
+This file contains local sample-data tests.
+It does not require a live GCP deployment.
+"""
+
 import unittest
 
 
+# ==========================================
 # MEMBER 1 - POOJOTHA
-# Trip data validation
+# Cloud Storage & Data Foundation
+# ==========================================
+
 def validate_trip(record):
-    required_fields = [
-        "trip_id",
-        "driver_id",
-        "vehicle_id",
-        "status"
-    ]
+    required_fields = ["trip_id", "driver_id", "vehicle_id", "status"]
 
-    return all(field in record and record[field] for field in required_fields)
+    for field in required_fields:
+        if field not in record or record[field] in (None, ""):
+            return False
+
+    return True
 
 
+# ==========================================
 # MEMBER 2 - TRISHA
-# Duplicate event removal
+# Streaming & Event Processing
+# ==========================================
+
 def remove_duplicate_events(events):
     unique_events = {}
-
     for event in events:
         unique_events[event["event_id"]] = event
 
     return list(unique_events.values())
 
 
+# ==========================================
 # MEMBER 3 - TWINKLE
-# Trip lifecycle validation
+# BigQuery & Trip Lifecycle
+# ==========================================
+
 def calculate_trip_duration(start, end):
     if end < start:
-        raise ValueError("Invalid trip duration")
+        raise ValueError("End time cannot be before start time")
 
-    return (end - start).total_seconds()
+    return end - start
 
 
 def validate_trip_status(status):
@@ -47,21 +68,24 @@ def validate_trip_status(status):
     return status in valid_statuses
 
 
+# ==========================================
 # MEMBER 4 - KAVIYA
-# Payment reconciliation
+# Payment Reconciliation & Analytics
+# ==========================================
+
 def reconcile_payment(trip_id, payments):
-    matching_payments = [
-        payment for payment in payments
-        if payment["trip_id"] == trip_id
+    matching = [
+        p for p in payments
+        if p["trip_id"] == trip_id
     ]
 
-    if len(matching_payments) == 0:
+    if not matching:
         return "MISSING_PAYMENT"
 
-    if len(matching_payments) > 1:
+    if len(matching) > 1:
         return "DUPLICATE_PAYMENT"
 
-    if matching_payments[0]["status"] != "SUCCESS":
+    if matching[0]["status"] != "SUCCESS":
         return "PAYMENT_FAILED"
 
     return "RECONCILED"
@@ -72,18 +96,20 @@ def payment_success_rate(payments):
         return 0
 
     successful = sum(
-        1 for payment in payments
-        if payment["status"] == "SUCCESS"
+        1 for p in payments if p["status"] == "SUCCESS"
     )
 
-    return (successful / len(payments)) * 100
+    return round(successful / len(payments) * 100, 2)
 
 
-# TEST CASES
-class TestMobilityPlatform(unittest.TestCase):
+# ==========================================
+# UNIT TEST CASES
+# ==========================================
+
+class TestMobilityProject(unittest.TestCase):
 
     # Member 1 tests
-    def test_valid_trip(self):
+    def test_valid_trip_record(self):
         trip = {
             "trip_id": "T001",
             "driver_id": "D001",
@@ -92,21 +118,43 @@ class TestMobilityPlatform(unittest.TestCase):
         }
         self.assertTrue(validate_trip(trip))
 
-    def test_invalid_trip(self):
-        trip = {"trip_id": "T001"}
+    def test_missing_trip_field(self):
+        trip = {
+            "trip_id": "T001",
+            "driver_id": "D001",
+            "status": "BOOKED"
+        }
         self.assertFalse(validate_trip(trip))
 
     # Member 2 tests
-    def test_duplicate_events(self):
+    def test_duplicate_event_removal(self):
         events = [
-            {"event_id": "E001"},
+            {"event_id": "E001", "type": "GPS"},
+            {"event_id": "E001", "type": "GPS"},
+            {"event_id": "E002", "type": "TRIP"}
+        ]
+
+        result = remove_duplicate_events(events)
+        self.assertEqual(len(result), 2)
+
+    def test_unique_events(self):
+        events = [
             {"event_id": "E001"},
             {"event_id": "E002"}
         ]
+
         result = remove_duplicate_events(events)
         self.assertEqual(len(result), 2)
 
     # Member 3 tests
+    def test_trip_duration(self):
+        duration = calculate_trip_duration(10, 30)
+        self.assertEqual(duration, 20)
+
+    def test_invalid_trip_duration(self):
+        with self.assertRaises(ValueError):
+            calculate_trip_duration(30, 10)
+
     def test_valid_trip_status(self):
         self.assertTrue(validate_trip_status("COMPLETED"))
 
@@ -114,28 +162,53 @@ class TestMobilityPlatform(unittest.TestCase):
         self.assertFalse(validate_trip_status("UNKNOWN"))
 
     # Member 4 tests
-    def test_missing_payment(self):
-        self.assertEqual(
-            reconcile_payment("T001", []),
-            "MISSING_PAYMENT"
-        )
-
-    def test_successful_payment(self):
+    def test_successful_payment_reconciliation(self):
         payments = [
+            {
+                "trip_id": "T001",
+                "status": "SUCCESS"
+            }
+        ]
+
+        result = reconcile_payment("T001", payments)
+        self.assertEqual(result, "RECONCILED")
+
+    def test_missing_payment(self):
+        result = reconcile_payment("T002", [])
+        self.assertEqual(result, "MISSING_PAYMENT")
+
+    def test_duplicate_payment(self):
+        payments = [
+            {"trip_id": "T001", "status": "SUCCESS"},
             {"trip_id": "T001", "status": "SUCCESS"}
         ]
-        self.assertEqual(
-            reconcile_payment("T001", payments),
-            "RECONCILED"
-        )
+
+        result = reconcile_payment("T001", payments)
+        self.assertEqual(result, "DUPLICATE_PAYMENT")
+
+    def test_failed_payment(self):
+        payments = [
+            {"trip_id": "T001", "status": "FAILED"}
+        ]
+
+        result = reconcile_payment("T001", payments)
+        self.assertEqual(result, "PAYMENT_FAILED")
 
     def test_payment_success_rate(self):
         payments = [
             {"status": "SUCCESS"},
-            {"status": "FAILED"}
+            {"status": "FAILED"},
+            {"status": "SUCCESS"},
+            {"status": "SUCCESS"}
         ]
-        self.assertEqual(payment_success_rate(payments), 50)
 
+        result = payment_success_rate(payments)
+        self.assertEqual(result, 75.0)
+
+
+# ==========================================
+# EXECUTE TESTS
+# ==========================================
 
 if __name__ == "__main__":
-    unittest.main()
+    unittest.main(verbosity=2)
